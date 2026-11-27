@@ -10,7 +10,7 @@ const e = (v: number | string, d = 18) => parseUnits(String(v), d).toString();
  */
 export function demoStats(): Stats {
   const now = Math.floor(Date.now() / 1000);
-  const stockUsd = LAUNCH.quote.referenceUsd;
+  const stockUsd = 180; // a sample stock price, used only in demo mode
   const tokenPriceQuote = 0.0000042; // stock per token
   const ledger = Array.from({ length: 8 }, (_, i) => {
     const spent = 0.62 + ((i * 37) % 10) / 40;

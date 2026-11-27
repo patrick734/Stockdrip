@@ -36,10 +36,10 @@ export const LAUNCH = {
     decimals: 18,
     /**
      * USD price of one stock token. A Chainlink-style feed (latestRoundData + decimals) is used when set; otherwise
-     * `referenceUsd` is shown and labelled as a reference price. Set at least one before launch.
+     * `referenceUsd` is shown and labelled as a reference price. With neither, USD values show as "—".
      */
     usdFeed: "" as `0x${string}` | "",
-    referenceUsd: 180,
+    referenceUsd: 0,
   },
 
   /**

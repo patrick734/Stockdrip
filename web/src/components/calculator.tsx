@@ -29,7 +29,8 @@ export function Calculator() {
 
   const holdingPct = HOLD.toValue(holdPos);
   const dailyVolumeUsd = Math.round(VOL.toValue(volPos) / 1000) * 1000;
-  const stockUsd = s?.quote.usd ?? LAUNCH.quote.referenceUsd;
+  // No stock price yet (no feed or reference set): USD figures still work, share counts show "—".
+  const stockUsd = s?.quote.usd ?? 0;
   const tokenUsd = s?.token.priceUsd ?? 0;
   const totalSupply = s ? toNum(s.token.totalSupply, s.token.decimals) : 1_000_000_000;
   const p = project({ holdingPct, dailyVolumeUsd, tierPct: tier, stockUsd, tokenUsd, totalSupply });
@@ -41,7 +42,7 @@ export function Calculator() {
     const lines = [
       `$${t} · ${LAUNCH.brand.name}`,
       `At ${usd(dailyVolumeUsd)}/day of Montra volume (${tier}% pool):`,
-      `• Holding ${fmtPct(holdingPct)}% earns ~${usd(p.dividendsUsd.day, false)}/day in $${sym} (${usd(p.dividendsUsd.month)}/mo, ${fmtShares(p.dividendShares.month)} shares)`,
+      `• Holding ${fmtPct(holdingPct)}% earns ~${usd(p.dividendsUsd.day, false)}/day in $${sym} (${usd(p.dividendsUsd.month)}/mo${stockUsd > 0 ? `, ${fmtShares(p.dividendShares.month)} shares` : ""})`,
       tokenUsd > 0 ? `• Buyback burns ~${amount(p.burnMonthTokens)} $${t}/mo (${p.burnMonthPctSupply.toFixed(2)}% of supply)` : `• ${f.buyback.toFixed(2)}% of every trade buys $${t} back and burns it`,
       `Hold the coin. Earn tokenized stocks + auto buyback & burn on every Montra trade.`,
       typeof window !== "undefined" ? window.location.origin : "",
@@ -99,7 +100,7 @@ export function Calculator() {
                 <div className="label">{k === "day" ? "Daily" : k === "week" ? "Weekly" : "Monthly"}</div>
                 <div className="num mt-1.5 text-[20px] font-semibold text-emerald">{usd(p.dividendsUsd[k], false)}</div>
                 <div className="num mt-0.5 text-[11.5px] text-muted">
-                  {fmtShares(p.dividendShares[k])} {sym}
+                  {stockUsd > 0 ? `${fmtShares(p.dividendShares[k])} ${sym}` : `— ${sym}`}
                 </div>
               </div>
             ))}
