@@ -10,10 +10,8 @@ const UPDATED = "27 November 2026";
 export default function Privacy() {
   const n = LAUNCH.brand.name;
   const t = LAUNCH.brand.ticker;
-  const who = LAUNCH.legal.entity || `the team behind ${n}`;
-  const contact = LAUNCH.legal.email ? (
-    <a href={`mailto:${LAUNCH.legal.email}`} className="text-cyan hover:underline">{LAUNCH.legal.email}</a>
-  ) : LAUNCH.links.x ? (
+  const who = `the team behind ${n}`;
+  const contact = LAUNCH.links.x ? (
     <a href={LAUNCH.links.x} target="_blank" rel="noreferrer" className="text-cyan hover:underline">our X account</a>
   ) : (
     <>our official channels</>

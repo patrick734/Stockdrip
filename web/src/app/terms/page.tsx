@@ -11,10 +11,8 @@ export default function Terms() {
   const n = LAUNCH.brand.name;
   const t = LAUNCH.brand.ticker;
   const sym = LAUNCH.quote.symbol;
-  const who = LAUNCH.legal.entity ? `${LAUNCH.legal.entity} (“${n}”, “we”, “us”)` : `the team behind ${n} (“${n}”, “we”, “us”)`;
-  const contact = LAUNCH.legal.email ? (
-    <a href={`mailto:${LAUNCH.legal.email}`} className="text-cyan hover:underline">{LAUNCH.legal.email}</a>
-  ) : LAUNCH.links.x ? (
+  const who = `the team behind ${n} (“${n}”, “we”, “us”)`;
+  const contact = LAUNCH.links.x ? (
     <a href={LAUNCH.links.x} target="_blank" rel="noreferrer" className="text-cyan hover:underline">our X account</a>
   ) : (
     <>our official channels</>
@@ -100,35 +98,6 @@ export default function Terms() {
       ),
     },
     {
-      id: "information",
-      title: "Information, not advice",
-      body: (
-        <p>
-          The Site, including the calculator, shares general information to help you follow {n}. It isn&apos;t financial, investment, tax or legal advice.
-        </p>
-      ),
-    },
-    {
-      id: "warranty",
-      title: "As is",
-      body: (
-        <p>
-          The Site is provided as is and as available. To the extent the law allows, we make no warranties about it, including that it will be uninterrupted or error-free, or
-          that the data shown is complete.
-        </p>
-      ),
-    },
-    {
-      id: "liability",
-      title: "Limits on liability",
-      body: (
-        <p>
-          To the extent the law allows, we aren&apos;t liable for indirect or consequential losses, or for third-party services we don&apos;t control. Our total liability for any claim about the Site is limited to US$100. Where the law doesn&apos;t allow these limits, they apply as far as it
-          does.
-        </p>
-      ),
-    },
-    {
       id: "changes",
       title: "Changes",
       body: (
@@ -138,15 +107,6 @@ export default function Terms() {
         </p>
       ),
     },
-    ...(LAUNCH.legal.jurisdiction
-      ? [
-          {
-            id: "law",
-            title: "Governing law",
-            body: <p>These terms are governed by the laws of {LAUNCH.legal.jurisdiction}, unless the law where you live gives you the right to other rules or courts.</p>,
-          },
-        ]
-      : []),
     { id: "contact", title: "Contact", body: <p>Questions about these terms: {contact}.</p> },
   ];
 

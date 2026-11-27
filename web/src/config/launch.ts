@@ -93,14 +93,6 @@ export const LAUNCH = {
     minTokens: 1,
   },
 
-  /** Who runs the site, for the Terms and Privacy pages. Empty = "the Stockdrip team", contact through X. */
-  legal: {
-    entity: "",
-    email: "",
-    /** e.g. "England and Wales". Empty = the governing-law section is left out. */
-    jurisdiction: "",
-  },
-
   links: {
     montraTrade: "https://montramarkets.xyz",
     titanLocker: "",

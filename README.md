@@ -78,9 +78,7 @@ cast wallet import deployer --interactive
      dividends (`exclude`, for example team or treasury wallets);
    - `quote`: the stock's address and a price source (`usdFeed`, or a `referenceUsd` that the site labels as a
      reference price);
-   - `links`: Titan Locker, X and Telegram;
-   - `legal`: who runs the site, a contact email and the governing law, for the Terms and Privacy pages (until set, they
-     say "the team behind Stockdrip" and point to X).
+   - `links`: Titan Locker, X and Telegram (the Terms and Privacy pages point people to your X account).
 
    The site switches from **Pre-Launch Demo** to **Live** as soon as the token and vault addresses are set.
 6. **Put the site online.**
