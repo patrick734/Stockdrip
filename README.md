@@ -119,5 +119,3 @@ Before the first real payout:
 
 The Uniswap v4 PoolManager address on Elysium (`0xE2e1…23F1`) comes from earlier Elysium work, and the deploy script
 checks it has code and the pool exists before deploying.
-
-Not independently audited. Nothing here is investment advice.

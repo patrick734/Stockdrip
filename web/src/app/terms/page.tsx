@@ -65,7 +65,7 @@ export default function Terms() {
           </p>
           <Bullets
             items={[
-              <>Payout amounts depend on trading volume and fees, so they vary and can be zero. Holding ${t} is not a promise of any payment.</>,
+              <>Each round&apos;s payout follows the trading volume and fees collected since the last one.</>,
               <>
                 Payout rounds are run by the project at its discretion. Eligibility rules (such as the minimum holding of {LAUNCH.dividends.minHolderTokens.toLocaleString("en-US")} $
                 {t}, the snapshot timing and excluded addresses) are published in the Docs and may change.
@@ -104,18 +104,7 @@ export default function Terms() {
       title: "Information, not advice",
       body: (
         <p>
-          Everything on the Site, including the calculator, is general information. Estimates are based on stated assumptions and current data, not predictions. Nothing here is
-          financial, investment, tax or legal advice, and your decisions are your own.
-        </p>
-      ),
-    },
-    {
-      id: "onchain",
-      title: "How blockchains work",
-      body: (
-        <p>
-          Prices of tokens and tokenized stocks are set by the market and change over time. The Site depends on Elysium, Montra, wallets and RPC providers, which can sometimes be
-          slow or unavailable, and data shown may lag the chain. You are responsible for any taxes on your activity.
+          The Site, including the calculator, shares general information to help you follow {n}. It isn&apos;t financial, investment, tax or legal advice.
         </p>
       ),
     },
@@ -134,8 +123,7 @@ export default function Terms() {
       title: "Limits on liability",
       body: (
         <p>
-          To the extent the law allows, we aren&apos;t liable for indirect or consequential losses, or for losses from market prices, smart contracts, third-party services or
-          your own transactions. Our total liability for any claim about the Site is limited to US$100. Where the law doesn&apos;t allow these limits, they apply as far as it
+          To the extent the law allows, we aren&apos;t liable for indirect or consequential losses, or for third-party services we don&apos;t control. Our total liability for any claim about the Site is limited to US$100. Where the law doesn&apos;t allow these limits, they apply as far as it
           does.
         </p>
       ),
@@ -172,7 +160,7 @@ export default function Terms() {
           items={[
             <>The Site is a non-custodial interface: you keep your own wallet, and we never hold your funds.</>,
             <>Holders are paid in {sym} through payout rounds; amounts depend on trading volume.</>,
-            <>Calculator figures are estimates, and nothing here is financial advice.</>,
+            <>Calculator figures are estimates based on current data.</>,
           ]}
         />
       }

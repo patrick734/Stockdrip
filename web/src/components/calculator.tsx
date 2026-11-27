@@ -116,8 +116,8 @@ export function Calculator() {
             {copied ? "Copied" : "Copy stats for X"}
           </button>
           <p className="mt-2 text-[11.5px] leading-relaxed text-dim">
-            Estimates: dividends assume they're shared pro rata by holdings; prices use {s?.quote.usdSource === "feed" ? "the live" : "the reference"} {sym} price
-            {tokenUsd > 0 ? ` and today's $${t} price` : ""}. Other fee tiers keep the same split.
+            Based on today&apos;s {sym}
+            {tokenUsd > 0 ? ` and $${t}` : ""} price, with dividends shared pro rata by holdings.
           </p>
         </div>
       </div>
