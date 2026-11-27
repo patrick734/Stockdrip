@@ -6,9 +6,10 @@ import { amount, pct, usd } from "@/lib/format";
 import { useStats } from "@/lib/hooks";
 import { Stat } from "./ui";
 
-/** Headline, live metrics and the immutable fee split. */
+/** Headline, live metrics and the fee split. Before launch the metrics read "—" (nothing is made up). */
 export function Hero() {
   const { data: s } = useStats();
+  const live = s?.live ? s : null;
   const f = feeBreakdown();
   const q = LAUNCH.quote;
   const stockName = LAUNCH.stocks.find((x) => x.symbol === q.symbol)?.name ?? q.name;
@@ -37,19 +38,19 @@ export function Hero() {
         <Stat
           label="Stock dividends paid"
           accent="emerald"
-          value={s ? `${amount(BigInt(s.dividends.totalQuote), s.quote.decimals)} ${q.symbol}` : "—"}
-          sub={s ? `${usd(s.dividends.usd)}${s.dividends.estimated ? " · est. from split" : ""}` : " "}
+          value={live ? `${amount(BigInt(live.dividends.totalQuote), live.quote.decimals)} ${q.symbol}` : "—"}
+          sub={live ? `${usd(live.dividends.usd)}${live.dividends.estimated ? " · est. from split" : ""}` : "from launch"}
         />
         <Stat
           label="Supply burned"
           accent="cyan"
-          value={s ? pct(s.burned.pct) : "—"}
-          sub={s ? `${amount(BigInt(s.burned.tokens), s.token.decimals)} ${LAUNCH.brand.ticker} · ${usd(s.burned.usd)}` : " "}
+          value={live ? pct(live.burned.pct) : "—"}
+          sub={live ? `${amount(BigInt(live.burned.tokens), live.token.decimals)} ${LAUNCH.brand.ticker} · ${usd(live.burned.usd)}` : "from launch"}
         />
         <Stat
           label="24h Montra volume"
-          value={s?.volume24h ? usd(s.volume24h.usd) : "—"}
-          sub={s?.volume24h ? `${amount(BigInt(s.volume24h.quote), s.quote.decimals)} ${q.symbol} · ${s.volume24h.swaps.toLocaleString("en-US")} swaps` : " "}
+          value={live?.volume24h ? usd(live.volume24h.usd) : "—"}
+          sub={live?.volume24h ? `${amount(BigInt(live.volume24h.quote), live.quote.decimals)} ${q.symbol} · ${live.volume24h.swaps.toLocaleString("en-US")} swaps` : live ? " " : "from launch"}
         />
       </div>
 

@@ -9,7 +9,7 @@ import { vaultAbi } from "@/lib/abis";
 import { explorerAddress, explorerTx } from "@/lib/chain";
 import { ago, amount, short, toNum, usd } from "@/lib/format";
 import { explain, useReadyWallet, useStats } from "@/lib/hooks";
-import { DemoBadge, Section } from "./ui";
+import { Section } from "./ui";
 
 /** Slippage the site allows on its own fresh quote when sending a burn. */
 const SLIPPAGE_BPS = 100n;
@@ -34,7 +34,8 @@ export function BurnEngine() {
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; tx?: string } | null>(null);
 
-  const v = s?.vault;
+  // Before launch there's no vault yet: figures read "—".
+  const v = IS_LIVE ? s?.vault : undefined;
   const qd = s?.quote.decimals ?? 18;
   const td = s?.token.decimals ?? 18;
   const sym = LAUNCH.quote.symbol;
@@ -73,34 +74,34 @@ export function BurnEngine() {
   const mm = Math.floor(coolingFor / 60);
   const ss = coolingFor % 60;
   return (
-    <Section id="burn" index="04" title="Buyback & burn engine" right={!IS_LIVE ? <DemoBadge /> : <span className="num text-[11px] text-muted">{v?.burnCount ?? 0} burns</span>}>
+    <Section id="burn" index="04" title="Buyback & burn engine" right={IS_LIVE ? <span className="num text-[11px] text-muted">{v?.burnCount ?? 0} burns</span> : null}>
       <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <div className="flex items-baseline justify-between gap-3">
             <span className="label">In the vault</span>
             <span className="num text-[12px] text-muted">
-              threshold {amount(threshold)} {sym}
+              {v ? `threshold ${amount(threshold)} ${sym}` : ""}
             </span>
           </div>
           <div className="num mt-1 text-[30px] font-semibold text-cyan">
-            {amount(balance)} <span className="text-[15px] text-soft">{sym}</span>
-            {s?.quote.usd ? <span className="ml-2 text-[13px] text-muted">{usd(balance * s.quote.usd)}</span> : null}
+            {v ? amount(balance) : "—"} <span className="text-[15px] text-soft">{sym}</span>
+            {v && s?.quote.usd ? <span className="ml-2 text-[13px] text-muted">{usd(balance * s.quote.usd)}</span> : null}
           </div>
           <div className="mt-3 h-3 w-full border border-line bg-panel-2">
             <div className={`h-full ${ready ? "bg-emerald" : "bg-cyan"}`} style={{ width: `${progress}%` }} />
           </div>
           <div className="num mt-1.5 flex justify-between text-[11px] text-muted">
-            <span>{progress.toFixed(0)}% to the next burn</span>
-            <span>{coolingFor > 0 ? `cooldown ${mm}:${String(ss).padStart(2, "0")}` : ready ? "ready" : "collecting"}</span>
+            <span>{v ? `${progress.toFixed(0)}% to the next burn` : "starts at launch"}</span>
+            <span>{!v ? "" : coolingFor > 0 ? `cooldown ${mm}:${String(ss).padStart(2, "0")}` : ready ? "ready" : "collecting"}</span>
           </div>
 
           <button onClick={() => void trigger()} disabled={!IS_LIVE || !ready || !!busy} className="btn btn-emerald mt-5 h-12 w-full text-[13px]">
-            {busy ?? (ready ? "Trigger burn" : coolingFor > 0 ? "Cooling down" : "Below threshold")}
+            {busy ?? (!IS_LIVE ? "Opens at launch" : ready ? "Trigger burn" : coolingFor > 0 ? "Cooling down" : "Below threshold")}
           </button>
           <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">
             Anyone can run the next burn. The vault buys ${LAUNCH.brand.ticker} with the stock it holds and sends 100% to the dead address
             {v && v.bountyBps > 0 ? `; you earn ${(v.bountyBps / 100).toFixed(2)}% of the batch (about ${amount(bounty, 0, 5)} ${sym}) for sending it.` : "."}
-            {!IS_LIVE ? " Live once the vault address is set." : ""}
+            {!IS_LIVE ? ` Burns start once $${LAUNCH.brand.ticker} launches.` : ""}
           </p>
           {msg && (
             <p className="num mt-2 text-[12px] text-amber">

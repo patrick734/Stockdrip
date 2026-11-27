@@ -26,14 +26,6 @@ export function Stat({ label, value, sub, accent }: { label: string; value: Reac
   );
 }
 
-export function DemoBadge() {
-  return (
-    <span className="chip border-amber/50 text-amber" title="Contract addresses aren't set yet: sample numbers">
-      <span className="dot !h-1.5 !w-1.5" /> Pre-launch demo
-    </span>
-  );
-}
-
 export function Ext({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
   return (
     <a href={href} target="_blank" rel="noreferrer" className={`text-cyan underline-offset-4 hover:underline ${className}`}>

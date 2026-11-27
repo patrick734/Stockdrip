@@ -1,7 +1,7 @@
 /**
- * Every launch setting lives here. Leave an address empty ("") and the site runs in Pre-Launch Demo Mode with
- * sample numbers; fill in the token and vault addresses after launch and it switches to live on-chain reads and
- * writes on Elysium mainnet. Nothing else in the code needs to change.
+ * Every launch setting lives here. Until the token and vault addresses are set, the site shows its pre-launch state
+ * (no figures yet, burns and payouts open at launch). Fill them in after launch and it switches to live on-chain reads
+ * and writes on Elysium mainnet. Nothing else in the code needs to change.
  */
 
 export type StockSymbol = "NVDA" | "NVDA3L" | "TSLA" | "SPX" | "NDX" | "SPACEX" | "ANT3L";
@@ -13,7 +13,7 @@ export const LAUNCH = {
     tagline: "Hold the coin. Earn tokenized stocks + auto buyback & burn on every Montra trade.",
   },
 
-  /** On-chain addresses on Elysium mainnet (chain 99901). Empty = not launched yet (demo mode). */
+  /** On-chain addresses on Elysium mainnet (chain 99901). Empty = not launched yet. */
   addresses: {
     /** The project's Montra token. */
     token: "" as `0x${string}` | "",

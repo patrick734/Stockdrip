@@ -3,7 +3,7 @@ export type Stats = {
   live: boolean;
   updatedAt: number;
   chain: { ok: boolean; block: number | null };
-  quote: { symbol: string; address: string | null; decimals: number; usd: number | null; usdSource: "feed" | "reference" | "demo" };
+  quote: { symbol: string; address: string | null; decimals: number; usd: number | null; usdSource: "feed" | "reference" };
   token: {
     address: string | null;
     symbol: string;

@@ -80,7 +80,7 @@ cast wallet import deployer --interactive
      reference price);
    - `links`: Titan Locker, X and Telegram (the Terms and Privacy pages point people to your X account).
 
-   The site switches from **Pre-Launch Demo** to **Live** as soon as the token and vault addresses are set.
+   The site goes live (on-chain numbers, burns, payouts) as soon as the token and vault addresses are set.
 6. **Put the site online.**
    - **On a VPS:** `cd web && npm ci && npm run build && npm start`.
    - **On Vercel:** set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` so votes persist; without them, votes

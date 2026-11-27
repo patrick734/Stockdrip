@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { parseUnits, type Address } from "viem";
+import type { Address } from "viem";
 import { useReadContract } from "wagmi";
 import { ELYSIUM, IS_LIVE, LAUNCH } from "@/config/launch";
 import { erc20Abi } from "@/lib/abis";
@@ -10,7 +10,7 @@ import { feeBreakdown } from "@/lib/econ";
 import { ago, amount, pct, toNum, usd } from "@/lib/format";
 import { useReadyWallet, useStats } from "@/lib/hooks";
 import type { HolderDividends } from "@/lib/types";
-import { DemoBadge, Section, Stat } from "./ui";
+import { Section, Stat } from "./ui";
 
 /**
  * The connected holder's balance, share of circulating supply and stock dividends. Dividends are airdropped by the
@@ -19,7 +19,6 @@ import { DemoBadge, Section, Stat } from "./ui";
 export function Dividends() {
   const { data: s } = useStats();
   const { address, isConnected } = useReadyWallet();
-  const demo = !IS_LIVE;
 
   const bal = useReadContract({
     address: LAUNCH.addresses.token as Address,
@@ -43,11 +42,9 @@ export function Dividends() {
   const td = s?.token.decimals ?? 18;
   const qd = s?.quote.decimals ?? 18;
   const sym = LAUNCH.quote.symbol;
-  const now = Math.floor(Date.now() / 1000);
-  // Demo: a sample holder with 0.5% of supply.
-  const balance = demo ? parseUnits("5000000", 18) : (bal.data ?? null);
-  const lifetime = demo ? parseUnits("0.1875", 18) : paid.data ? BigInt(paid.data.lifetime) : null;
-  const last = demo ? { amount: parseUnits("0.0124", 18).toString(), txHash: "", timestamp: now - 6 * 3600 } : (paid.data?.payouts[0] ?? null);
+  const balance = bal.data ?? null;
+  const lifetime = paid.data ? BigInt(paid.data.lifetime) : null;
+  const last = paid.data?.payouts[0] ?? null;
 
   const circulating = s ? BigInt(s.token.totalSupply) - BigInt(s.token.deadBalance) - BigInt(s.token.poolBalance) : 0n;
   const share = balance != null && circulating > 0n ? toNum(balance, td) / toNum(circulating, td) : null;
@@ -57,8 +54,13 @@ export function Dividends() {
   const perDay = s?.volume24h && share != null ? (toNum(s.volume24h.quote, qd) * feeBreakdown().holders * share) / 100 : null;
 
   return (
-    <Section id="dividends" index="03" title="My dividends" right={demo ? <DemoBadge /> : null}>
-      {!demo && !isConnected ? (
+    <Section id="dividends" index="03" title="My dividends">
+      {!IS_LIVE ? (
+        <p className="text-sm leading-relaxed text-muted">
+          Your ${LAUNCH.brand.ticker} balance and the {sym} paid to you show here once ${LAUNCH.brand.ticker} launches. Payouts go straight to holders&apos; wallets each
+          round: nothing to claim.
+        </p>
+      ) : !isConnected ? (
         <p className="text-sm text-muted">
           Connect your wallet to see your {LAUNCH.brand.ticker} balance and the {sym} paid to you.
         </p>
@@ -91,7 +93,7 @@ export function Dividends() {
             {last && (
               <span className="num ml-auto text-[12px] text-muted">
                 Last payout {amount(BigInt(last.amount), qd)} {sym} · {last.timestamp ? ago(last.timestamp) : ""}
-                {last.txHash && !demo && (
+                {last.txHash && (
                   <>
                     {" "}
                     ·{" "}

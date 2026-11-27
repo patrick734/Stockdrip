@@ -111,7 +111,7 @@ export function Calculator() {
               {tokenUsd > 0 ? `${amount(p.burnMonthTokens)} ${t}` : "—"}
               {tokenUsd > 0 && <span className="ml-2 text-[13px] text-soft">{p.burnMonthPctSupply.toFixed(2)}% of supply</span>}
             </div>
-            <div className="num mt-0.5 text-[11.5px] text-muted">{usd(((dailyVolumeUsd * f.buyback) / 100) * 30)} of buybacks a month at today&apos;s price</div>
+            <div className="num mt-0.5 text-[11.5px] text-muted">{usd(((dailyVolumeUsd * f.buyback) / 100) * 30)} of buybacks a month</div>
           </div>
           <button onClick={() => void copy()} className="btn btn-cyan mt-3 h-11 w-full">
             {copied ? "Copied" : "Copy stats for X"}

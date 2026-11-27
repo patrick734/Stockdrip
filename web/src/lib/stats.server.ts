@@ -3,7 +3,7 @@ import { encodeAbiParameters, formatUnits, keccak256, type Address, type Hex } f
 import { DEAD, IS_LIVE, LAUNCH } from "@/config/launch";
 import { burnEvent, erc20Abi, feedAbi, poolManagerAbi, roundEvent, vaultAbi } from "./abis";
 import { publicClient } from "./chain";
-import { demoStats } from "./demo";
+import { prelaunchStats } from "./prelaunch";
 import { logsInChunks } from "./logs";
 import type { Stats } from "./types";
 
@@ -16,9 +16,9 @@ let volume: Cache<Stats["volume24h"]> = null;
 let ledger: Cache<Stats["ledger"]> = null;
 let rounds: Cache<bigint | null> = null;
 
-/** Dashboard stats: demo numbers before launch, live Elysium reads after (cached: core 20s, ledger 60s, volume 5m). */
+/** Dashboard stats: empty before launch, live Elysium reads after (cached: core 20s, ledger 60s, volume 5m). */
 export async function getStats(): Promise<Stats> {
-  if (!IS_LIVE) return demoStats();
+  if (!IS_LIVE) return prelaunchStats();
   if (core && Date.now() - core.at < 20_000) return core.value;
   const value = await readLive();
   core = { at: Date.now(), value };

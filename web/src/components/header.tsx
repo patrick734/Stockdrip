@@ -6,7 +6,6 @@ import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 import { ELYSIUM, IS_LIVE, LAUNCH } from "@/config/launch";
 import { useStats, explain } from "@/lib/hooks";
 import { short } from "@/lib/format";
-import { DemoBadge } from "./ui";
 
 const NAV = [
   ["Metrics", "/#metrics"],
@@ -66,12 +65,10 @@ export function Header() {
           Elysium · {ELYSIUM.id}
           {stats?.chain.block ? <span className="text-muted">#{stats.chain.block.toLocaleString("en-US")}</span> : null}
         </span>
-        {IS_LIVE ? (
+        {IS_LIVE && (
           <span className="chip border-cyan/40 text-cyan">
             <span className="dot !h-1.5 !w-1.5" /> Live on-chain
           </span>
-        ) : (
-          <DemoBadge />
         )}
 
 
