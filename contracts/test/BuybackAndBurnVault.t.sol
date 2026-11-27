@@ -70,7 +70,7 @@ contract BuybackAndBurnVaultTest is Test {
         manager = new PoolManager(address(this));
         lp = new PoolModifyLiquidityTest(manager);
         swapper = new PoolSwapTest(manager);
-        coin = new MockToken("DiviBurn", "DBURN");
+        coin = new MockToken("Stockdrip", "SDRIP");
         stock = new MockToken("Tokenized NVDA", "NVDA");
     }
 

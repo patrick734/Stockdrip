@@ -8,8 +8,8 @@ export type StockSymbol = "NVDA" | "NVDA3L" | "TSLA" | "SPX" | "NDX" | "SPACEX" 
 
 export const LAUNCH = {
   brand: {
-    name: "DiviBurn",
-    ticker: "DBURN",
+    name: "Stockdrip",
+    ticker: "SDRIP",
     tagline: "Hold the coin. Earn tokenized stocks + auto buyback & burn on every Montra trade.",
   },
 
@@ -44,11 +44,11 @@ export const LAUNCH = {
 
   /**
    * Dividends are airdropped by the dev wallet: after claiming the creator fees on Montra, run `npm run distribute`
-   * (see web/scripts/distribute.ts). It pays the holders' share pro rata through the DiviBurnDisperse contract, sends
+   * (see web/scripts/distribute.ts). It pays the holders' share pro rata through the StockdripDisperse contract, sends
    * the buyback share to the vault and burns it, and keeps (or forwards) the creator share.
    */
   dividends: {
-    /** DiviBurnDisperse contract (contracts/script/DeployDisperse.s.sol). */
+    /** StockdripDisperse contract (contracts/script/DeployDisperse.s.sol). */
     disperse: "" as `0x${string}` | "",
     disperseDeployBlock: 0,
     /** The wallet that claims Montra fees and runs the script. Only its payouts count on the site. */
@@ -85,12 +85,20 @@ export const LAUNCH = {
     { symbol: "ANT3L", name: "ANT 3x Long" },
   ] as { symbol: StockSymbol; name: string }[],
 
-  /** The holder vote: which stock gets the next DiviBurn pool or bonus treasury drop. */
+  /** The holder vote: which stock gets the next Stockdrip pool or bonus treasury drop. */
   vote: {
     round: "round-1",
-    question: "Which Montra stock gets the next DiviBurn pool or bonus treasury drop?",
+    question: "Which Montra stock gets the next Stockdrip pool or bonus treasury drop?",
     /** Holders need at least this many tokens to vote (live mode). Votes are weighted by balance. */
     minTokens: 1,
+  },
+
+  /** Who runs the site, for the Terms and Privacy pages. Empty = "the Stockdrip team", contact through X. */
+  legal: {
+    entity: "",
+    email: "",
+    /** e.g. "England and Wales". Empty = the governing-law section is left out. */
+    jurisdiction: "",
   },
 
   links: {

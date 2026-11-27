@@ -1,21 +1,21 @@
-# DiviBurn ($DBURN)
+# Stockdrip ($SDRIP)
 
 Hold the coin. Earn tokenized stocks + auto buyback & burn on every Montra trade.
 
-DiviBurn is a Montra Markets token on **Elysium mainnet** (Kinetiq's Hyperliquid L2, chain 99901), paired with a
+Stockdrip is a Montra Markets token on **Elysium mainnet** (Kinetiq's Hyperliquid L2, chain 99901), paired with a
 tokenized stock. Every trade pays a 2% fee in that stock: Montra keeps 0.4%, and the 1.6% creator side goes to the dev
 wallet. Each **payout round** (one terminal command) splits what the dev wallet claimed:
 
 | Share | Where it goes | How |
 |---|---|---|
-| 50% | Holders, as the stock | Airdropped pro rata through `DiviBurnDisperse`; every payment logged on-chain |
-| 30% | Buyback & burn | Sent to `BuybackAndBurnVault`, which buys $DBURN in the Montra pool and sends all of it to `0x…dEaD` |
+| 50% | Holders, as the stock | Airdropped pro rata through `StockdripDisperse`; every payment logged on-chain |
+| 30% | Buyback & burn | Sent to `BuybackAndBurnVault`, which buys $SDRIP in the Montra pool and sends all of it to `0x…dEaD` |
 | 20% | Creator | Stays in the dev wallet, or goes to a separate creator wallet |
 
 | Folder | What's in it |
 |---|---|
-| `contracts/` | Foundry: `BuybackAndBurnVault`, `DiviBurnDisperse`, tests, deploy and verify scripts |
-| `web/` | Next.js site (terminal UI) and `scripts/distribute.ts`, the payout round |
+| `contracts/` | Foundry: `BuybackAndBurnVault`, `StockdripDisperse`, tests, deploy and verify scripts |
+| `web/` | Next.js site: dashboard, `/welcome`, `/docs`, `/terms`, `/privacy`; and `scripts/distribute.ts`, the payout round |
 
 ## The contracts
 
@@ -29,9 +29,9 @@ the bought tokens go from the pool straight to the burn address. Guards on every
 - an optional caller bounty (at most 1%, with a cap), so anyone is paid to run burns from the site.
 
 The owner (use a multisig) can tune those settings within hard limits and rescue unrelated tokens, but can **never**
-withdraw the stock or $DBURN. `renounceOwnership()` makes the settings permanent.
+withdraw the stock or $SDRIP. `renounceOwnership()` makes the settings permanent.
 
-**DiviBurnDisperse** pays many holders in one transaction, from the sender's wallet straight to each holder. It holds
+**StockdripDisperse** pays many holders in one transaction, from the sender's wallet straight to each holder. It holds
 nothing and has no owner; the site only counts payouts sent by the configured dev wallet.
 
 ## Tests
@@ -45,7 +45,7 @@ The vault tests run real v4 swaps: the quote as either currency, native HYPE, a 
 cooldown, bounty and cap, slippage, batch and impact limits, owner limits, rescue, the fee source, and a fuzz test.
 
 To run a whole payout round on a local chain (pool, holders, dev wallet, vault, disperse), see
-`contracts/script/local/LocalScenario.s.sol`; `npm run distribute` reads its addresses from `DIVIBURN_LOCAL_CONFIG`.
+`contracts/script/local/LocalScenario.s.sol`; `npm run distribute` reads its addresses from `STOCKDRIP_LOCAL_CONFIG`.
 
 ## Launch runbook
 
@@ -55,7 +55,7 @@ Commands run from `contracts/` unless noted. Keep keys in Foundry's encrypted ke
 cast wallet import deployer --interactive
 ```
 
-1. **Launch $DBURN on Montra** paired with the chosen stock, on the 2% tier, with the creator fees going to the dev wallet.
+1. **Launch $SDRIP on Montra** paired with the chosen stock, on the 2% tier, with the creator fees going to the dev wallet.
 2. **Find the pool key** from the launch transaction:
    ```bash
    cp deploy.env.example deploy.env      # then fill TOKEN, QUOTE and OWNER
@@ -78,7 +78,9 @@ cast wallet import deployer --interactive
      dividends (`exclude`, for example team or treasury wallets);
    - `quote`: the stock's address and a price source (`usdFeed`, or a `referenceUsd` that the site labels as a
      reference price);
-   - `links`: Titan Locker, X and Telegram.
+   - `links`: Titan Locker, X and Telegram;
+   - `legal`: who runs the site, a contact email and the governing law, for the Terms and Privacy pages (until set, they
+     say "the team behind Stockdrip" and point to X).
 
    The site switches from **Pre-Launch Demo** to **Live** as soon as the token and vault addresses are set.
 6. **Put the site online.**

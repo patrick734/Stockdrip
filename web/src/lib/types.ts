@@ -48,7 +48,7 @@ export type Tally = {
   live: boolean;
 };
 
-/** One holder's airdropped dividends (from the dev wallet's DiviBurnDisperse rounds). */
+/** One holder's airdropped dividends (from the dev wallet's StockdripDisperse rounds). */
 export type HolderDividends = {
   asset: string;
   lifetime: string;

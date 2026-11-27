@@ -2,12 +2,12 @@
 # Verifies a deployed BuybackAndBurnVault on the Elysium explorer (Blockscout), using the same deploy.env.
 #
 #   ./script/verify.sh <vault address>
-#   ./script/verify.sh disperse <DiviBurnDisperse address>
+#   ./script/verify.sh disperse <StockdripDisperse address>
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ "${1:-}" = "disperse" ]; then
   D=${2:?Usage: ./script/verify.sh disperse <address>}
-  forge verify-contract "$D" src/DiviBurnDisperse.sol:DiviBurnDisperse \
+  forge verify-contract "$D" src/StockdripDisperse.sol:StockdripDisperse \
     --chain 99901 --verifier blockscout --verifier-url https://elysium.kinetiq.xyz/api/ --watch
   echo "Explorer: https://elysium.kinetiq.xyz/explorer/address/$D"
   exit 0

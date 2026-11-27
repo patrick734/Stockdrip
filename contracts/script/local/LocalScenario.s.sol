@@ -10,13 +10,13 @@ import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {ModifyLiquidityParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {PoolModifyLiquidityTest} from "@uniswap/v4-core/src/test/PoolModifyLiquidityTest.sol";
 import {BuybackAndBurnVault} from "../../src/BuybackAndBurnVault.sol";
-import {DiviBurnDisperse} from "../../src/DiviBurnDisperse.sol";
+import {StockdripDisperse} from "../../src/StockdripDisperse.sol";
 import {MockToken} from "../../test/BuybackAndBurnVault.t.sol";
 
 /**
- * A whole DiviBurn setup on a local chain (anvil --chain-id 99901), for trying `npm run distribute` end to end:
+ * A whole Stockdrip setup on a local chain (anvil --chain-id 99901), for trying `npm run distribute` end to end:
  * PoolManager, the token and a stock, a 2% pool with liquidity, the vault, the disperse contract, holders, and a
- * dev wallet holding claimed fees. Prints a JSON config for DIVIBURN_LOCAL_CONFIG.
+ * dev wallet holding claimed fees. Prints a JSON config for STOCKDRIP_LOCAL_CONFIG.
  *
  *   anvil --chain-id 99901 --port 8611
  *   forge script script/local/LocalScenario.s.sol --rpc-url http://127.0.0.1:8611 --broadcast --private-key <anvil key 0>
@@ -29,7 +29,7 @@ contract LocalScenario is Script {
         address me = msg.sender;
         PoolManager manager = new PoolManager(me);
         PoolModifyLiquidityTest lp = new PoolModifyLiquidityTest(manager);
-        MockToken coin = new MockToken("DiviBurn", "DBURN");
+        MockToken coin = new MockToken("Stockdrip", "SDRIP");
         MockToken stock = new MockToken("Tokenized NVDA", "NVDA");
         (address a, address b) = address(coin) < address(stock) ? (address(coin), address(stock)) : (address(stock), address(coin));
         PoolKey memory key = PoolKey({currency0: Currency.wrap(a), currency1: Currency.wrap(b), fee: 20_000, tickSpacing: 200, hooks: IHooks(address(0))});
@@ -47,7 +47,7 @@ contract LocalScenario is Script {
             me,
             BuybackAndBurnVault.Settings({threshold: 0.1 ether, maxBatch: 0, cooldown: 0, bountyBps: 0, bountyCap: 0, maxImpactBps: 500})
         );
-        DiviBurnDisperse disperse = new DiviBurnDisperse();
+        StockdripDisperse disperse = new StockdripDisperse();
 
         // Holders: 1,000 / 2,000 / 3,000 … tokens; the last one holds dust below the minimum.
         for (uint256 i; i < holders.length; ++i) require(coin.transfer(holders[i], i + 1 == holders.length ? 10 ether : (i + 1) * 1000 ether));

@@ -9,7 +9,7 @@ import { explain, useReadyWallet, useTally } from "@/lib/hooks";
 import { voteMessage } from "@/lib/vote-message";
 import { Section } from "./ui";
 
-/** Holders sign (no gas) to pick which stock gets the next DiviBurn pool or treasury drop. */
+/** Holders sign (no gas) to pick which stock gets the next Stockdrip pool or treasury drop. */
 export function Vote() {
   const { address, isConnected, ensure } = useReadyWallet();
   const { data: t } = useTally(address);

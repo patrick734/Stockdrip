@@ -13,7 +13,7 @@ export function Transparency() {
     { label: `${LAUNCH.brand.ticker} token`, address: a.token || undefined },
     { label: "Montra Uniswap v4 pool", address: a.poolManager, note: s?.vault.poolId ? `pool id ${s.vault.poolId.slice(0, 10)}…${s.vault.poolId.slice(-6)}` : "PoolManager · pool id after launch" },
     { label: "Dev wallet (claims fees, runs payouts)", address: LAUNCH.dividends.devWallet || undefined },
-    { label: "Dividend payouts (DiviBurnDisperse)", address: LAUNCH.dividends.disperse || undefined },
+    { label: "Dividend payouts (StockdripDisperse)", address: LAUNCH.dividends.disperse || undefined },
     { label: "Buyback & Burn Vault", address: a.buybackVault || undefined },
     { label: `${LAUNCH.quote.symbol} (quote stock)`, address: s?.quote.address ?? (LAUNCH.quote.address || undefined) },
     { label: "Burn address", address: DEAD },
@@ -56,7 +56,7 @@ export function Transparency() {
       </div>
       <p className="mt-3 text-[12.5px] leading-relaxed text-muted">
         Montra launches into a locked Uniswap v4 pool with the whole supply in it: no bonding curve, and the token has no mint, pause or blacklist. The dev wallet claims the
-        creator fees and runs each payout round: holders are paid through DiviBurnDisperse (every payment is logged on-chain), and the buyback share goes to the vault, which can
+        creator fees and runs each payout round: holders are paid through StockdripDisperse (every payment is logged on-chain), and the buyback share goes to the vault, which can
         only buy ${LAUNCH.brand.ticker} and send it to the burn address. The vault&apos;s owner can tune limits but can never withdraw the stock or the token.
       </p>
     </Section>

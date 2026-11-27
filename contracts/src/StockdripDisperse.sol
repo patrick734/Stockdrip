@@ -6,13 +6,13 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /**
- * @title DiviBurnDisperse
+ * @title StockdripDisperse
  * @notice Pays a dividend round to many holders in one transaction: the sender's tokenized stock (or native HYPE)
  *         goes straight from the sender to each holder, and every payment is logged so the site can show each
  *         holder's lifetime dividends. It holds no funds and has no owner; anyone can pay out their own tokens.
  *         The site only counts rounds sent by the project's dev wallet.
  */
-contract DiviBurnDisperse is ReentrancyGuard {
+contract StockdripDisperse is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     /// @notice One batch of a round (a round with many holders spans several batches).

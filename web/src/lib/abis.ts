@@ -25,7 +25,7 @@ export const burnEvent = parseAbiItem(
   "event Burn(uint256 indexed id, address indexed caller, uint256 quoteSpent, uint256 tokensBurned, uint256 bounty, uint256 timestamp)",
 );
 
-/** DiviBurnDisperse: the dividend payouts. */
+/** StockdripDisperse: the dividend payouts. */
 export const disperseAbi = parseAbi([
   "function disperse(address asset, address[] to, uint256[] amounts, uint256 round)",
   "function disperseNative(address[] to, uint256[] amounts, uint256 round) payable",

@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test, Vm} from "forge-std/Test.sol";
-import {DiviBurnDisperse} from "../src/DiviBurnDisperse.sol";
+import {StockdripDisperse} from "../src/StockdripDisperse.sol";
 import {MockToken} from "./BuybackAndBurnVault.t.sol";
 
 contract RejectsHype {
@@ -11,13 +11,13 @@ contract RejectsHype {
     }
 }
 
-contract DiviBurnDisperseTest is Test {
-    DiviBurnDisperse disperse;
+contract StockdripDisperseTest is Test {
+    StockdripDisperse disperse;
     MockToken stock;
     address dev = makeAddr("dev");
 
     function setUp() public {
-        disperse = new DiviBurnDisperse();
+        disperse = new StockdripDisperse();
         stock = new MockToken("Tokenized NVDA", "NVDA");
         stock.mint(dev, 200 ether);
         vm.prank(dev);
@@ -41,7 +41,7 @@ contract DiviBurnDisperseTest is Test {
         // The batch ends with its summary: round 7, from dev, in the stock, 113.25 to 150 holders.
         Vm.Log[] memory logs = vm.getRecordedLogs();
         Vm.Log memory last = logs[logs.length - 1];
-        assertEq(last.topics[0], DiviBurnDisperse.Round.selector);
+        assertEq(last.topics[0], StockdripDisperse.Round.selector);
         assertEq(uint256(last.topics[1]), 7);
         assertEq(address(uint160(uint256(last.topics[2]))), dev);
         (uint256 total, uint256 count) = abi.decode(last.data, (uint256, uint256));
@@ -54,7 +54,7 @@ contract DiviBurnDisperseTest is Test {
     function test_logsEachPayment() public {
         (address[] memory to, uint256[] memory amounts) = _holders(2);
         vm.expectEmit(true, true, true, true, address(disperse));
-        emit DiviBurnDisperse.Paid(1, dev, to[0], address(stock), amounts[0]);
+        emit StockdripDisperse.Paid(1, dev, to[0], address(stock), amounts[0]);
         vm.prank(dev);
         disperse.disperse(stock, to, amounts, 1);
     }
@@ -62,7 +62,7 @@ contract DiviBurnDisperseTest is Test {
     function test_revertsOnLengthMismatch() public {
         (address[] memory to,) = _holders(3);
         vm.prank(dev);
-        vm.expectRevert(DiviBurnDisperse.LengthMismatch.selector);
+        vm.expectRevert(StockdripDisperse.LengthMismatch.selector);
         disperse.disperse(stock, to, new uint256[](2), 1);
     }
 
@@ -97,7 +97,7 @@ contract DiviBurnDisperseTest is Test {
         amounts[0] = 1 ether;
         vm.deal(dev, 2 ether);
         vm.prank(dev);
-        vm.expectRevert(abi.encodeWithSelector(DiviBurnDisperse.WrongValue.selector, 2 ether, 1 ether));
+        vm.expectRevert(abi.encodeWithSelector(StockdripDisperse.WrongValue.selector, 2 ether, 1 ether));
         disperse.disperseNative{value: 2 ether}(to, amounts, 1);
     }
 }

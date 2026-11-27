@@ -1,5 +1,5 @@
 /**
- * DiviBurn payout round. Run it after claiming the creator fees on Montra into the dev wallet:
+ * Stockdrip payout round. Run it after claiming the creator fees on Montra into the dev wallet:
  *
  *   npm run distribute                  uses the dev wallet's whole stock balance
  *   npm run distribute -- --amount 2.5  uses 2.5 stock units
@@ -8,7 +8,7 @@
  *
  * It splits the amount by the config (50% holders / 30% buyback / 20% creator):
  *   1. snapshots holders from the token's Transfer history, re-reading every balance on-chain,
- *   2. pays the holders' share pro rata through DiviBurnDisperse, in batches (each payment logged on-chain),
+ *   2. pays the holders' share pro rata through StockdripDisperse, in batches (each payment logged on-chain),
  *   3. sends the buyback share to the BuybackAndBurnVault and triggers the burn (fresh quote, 1% slippage),
  *   4. keeps the creator share, or forwards it to dividends.creatorWallet.
  * Nothing is sent until you type YES. Progress is saved to payouts/<round>.json, so a round that stops can be resumed.
@@ -81,9 +81,9 @@ async function save(r: Report) {
 
 // ------------------------------------------------------------------ main
 
-/** Local testing only: DIVIBURN_LOCAL_CONFIG=file.json overrides addresses/dividends (see contracts/script/local). */
+/** Local testing only: STOCKDRIP_LOCAL_CONFIG=file.json overrides addresses/dividends (see contracts/script/local). */
 async function localOverrides() {
-  const file = process.env.DIVIBURN_LOCAL_CONFIG;
+  const file = process.env.STOCKDRIP_LOCAL_CONFIG;
   if (!file) return;
   const o = JSON.parse(await readFile(file, "utf8")) as { addresses?: object; dividends?: object };
   Object.assign(LAUNCH.addresses as object, o.addresses ?? {});
@@ -97,7 +97,7 @@ async function main() {
   const token = LAUNCH.addresses.token as Address;
   const vault = LAUNCH.addresses.buybackVault as Address;
   if (!token || !vault) fail("Set addresses.token and addresses.buybackVault in src/config/launch.ts first.");
-  if (!d.disperse) fail("Set dividends.disperse (DiviBurnDisperse) in src/config/launch.ts first.");
+  if (!d.disperse) fail("Set dividends.disperse (StockdripDisperse) in src/config/launch.ts first.");
   const dryRun = flag("dry-run");
   const c = publicClient();
 
@@ -191,7 +191,7 @@ async function main() {
   const pending = report.holders.recipients.filter((r) => !r.paid);
   const batches = Math.ceil(pending.length / d.batchSize);
   line();
-  line(`══ DiviBurn payout round ${report.round} ══`);
+  line(`══ Stockdrip payout round ${report.round} ══`);
   line(`Dev wallet       ${dev}   (${formatUnits(hype, 18)} HYPE for gas)`);
   line(`Paying out       ${fmtQ(BigInt(report.amount))}  of ${fmtQ(stockBalance)} held`);
   line(`Holders ${LAUNCH.fees.split.holders}%      ${fmtQ(BigInt(report.holders.total))} to ${report.holders.recipients.length} holders, ${pending.length} still to pay, in ${batches} transaction${batches === 1 ? "" : "s"}`);
