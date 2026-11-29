@@ -6,6 +6,7 @@ import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 import { ELYSIUM, IS_LIVE, LAUNCH } from "@/config/launch";
 import { useStats, explain } from "@/lib/hooks";
 import { short } from "@/lib/format";
+import { LogoMark, Wordmark } from "./logo";
 
 const NAV = [
   ["Metrics", "/#metrics"],
@@ -49,13 +50,9 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center border border-emerald/60 text-emerald">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M2 13V6l3 3 3-6 3 6 3-3v7z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-            </svg>
-          </span>
+          <LogoMark size={34} glow />
           <span className="leading-tight">
-            <b className="block text-[15px] tracking-tight">{LAUNCH.brand.name}</b>
+            <Wordmark className="block text-[16px]" />
             <span className="num block text-[11px] text-muted">${LAUNCH.brand.ticker}</span>
           </span>
         </Link>
