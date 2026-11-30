@@ -3,6 +3,7 @@
 #
 #   ./script/verify.sh <vault address>
 #   ./script/verify.sh disperse <StockdripDisperse address>
+#   ./script/verify.sh swap <StockdripSwap address>   (PAYOUT_* overrides as for DeployDisperse)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ "${1:-}" = "disperse" ]; then
@@ -10,6 +11,16 @@ if [ "${1:-}" = "disperse" ]; then
   forge verify-contract "$D" src/StockdripDisperse.sol:StockdripDisperse \
     --chain 99901 --verifier blockscout --verifier-url https://elysium.kinetiq.xyz/api/ --watch
   echo "Explorer: https://elysium.kinetiq.xyz/explorer/address/$D"
+  exit 0
+fi
+if [ "${1:-}" = "swap" ]; then
+  S=${2:?Usage: ./script/verify.sh swap <address>}
+  PM=${POOL_MANAGER:-0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1}
+  KEY="(0x0000000000000000000000000000000000000000,${PAYOUT_STOCK:-0x11265018bF2d5a99fb71EFaE73aD670203C1dF44},${PAYOUT_POOL_FEE:-3000},${PAYOUT_POOL_SPACING:-60},${PAYOUT_POOL_HOOKS:-0x0000000000000000000000000000000000000000})"
+  ARGS=$(cast abi-encode "constructor(address,(address,address,uint24,int24,address))" "$PM" "$KEY")
+  forge verify-contract "$S" src/StockdripSwap.sol:StockdripSwap \
+    --chain 99901 --verifier blockscout --verifier-url https://elysium.kinetiq.xyz/api/ --constructor-args "$ARGS" --watch
+  echo "Explorer: https://elysium.kinetiq.xyz/explorer/address/$S"
   exit 0
 fi
 set -a; . ./deploy.env; set +a

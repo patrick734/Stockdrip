@@ -29,7 +29,7 @@ export function WelcomeBanner() {
     <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border border-emerald/40 bg-emerald/5 px-4 py-2.5 text-[13px]">
       <span className="chip border-emerald/50 text-emerald">New here</span>
       <span className="text-soft">
-        Hold ${LAUNCH.brand.ticker} and get paid in {LAUNCH.quote.symbol}: four steps to get started.
+        Hold ${LAUNCH.brand.ticker} and get paid in {LAUNCH.payout.symbol}: four steps to get started.
       </span>
       <Link href="/welcome" className="num font-semibold text-emerald hover:underline">
         Welcome guide →

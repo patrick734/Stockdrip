@@ -30,12 +30,12 @@ export function Calculator() {
   const holdingPct = HOLD.toValue(holdPos);
   const dailyVolumeUsd = Math.round(VOL.toValue(volPos) / 1000) * 1000;
   // No stock price yet (no feed or reference set): USD figures still work, share counts show "—".
-  const stockUsd = s?.quote.usd ?? 0;
+  const stockUsd = s?.payout.usd ?? 0;
   const tokenUsd = s?.token.priceUsd ?? 0;
   const totalSupply = s ? toNum(s.token.totalSupply, s.token.decimals) : 1_000_000_000;
   const p = project({ holdingPct, dailyVolumeUsd, tierPct: tier, stockUsd, tokenUsd, totalSupply });
   const f = feeBreakdown(tier);
-  const sym = LAUNCH.quote.symbol;
+  const sym = LAUNCH.payout.symbol;
   const t = LAUNCH.brand.ticker;
 
   const copy = async () => {

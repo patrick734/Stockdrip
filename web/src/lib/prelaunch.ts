@@ -10,10 +10,11 @@ export function prelaunchStats(): Stats {
     live: false,
     updatedAt: Date.now(),
     chain: { ok: true, block: null },
-    quote: { symbol: LAUNCH.quote.symbol, address: LAUNCH.quote.address || null, decimals: LAUNCH.quote.decimals, usd: LAUNCH.quote.referenceUsd || null, usdSource: "reference" },
+    quote: { symbol: LAUNCH.quote.symbol, address: null, decimals: LAUNCH.quote.decimals, usd: LAUNCH.quote.referenceUsd || null, usdSource: "reference" },
+    payout: { symbol: LAUNCH.payout.symbol, address: LAUNCH.payout.address, decimals: LAUNCH.payout.decimals, perQuote: null, usd: null, usdSource: null },
     token: { address: null, symbol: LAUNCH.brand.ticker, decimals: 18, totalSupply: "0", deadBalance: "0", poolBalance: "0", priceQuote: null, priceUsd: null },
     burned: { tokens: "0", pct: 0, usd: null },
-    dividends: { totalQuote: "0", usd: null, estimated: false },
+    dividends: { total: "0", usd: null, estimated: false },
     volume24h: null,
     vault: {
       address: null,

@@ -99,7 +99,7 @@ export function BurnEngine() {
             {busy ?? (!IS_LIVE ? "Opens at launch" : ready ? "Trigger burn" : coolingFor > 0 ? "Cooling down" : "Below threshold")}
           </button>
           <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">
-            Anyone can run the next burn. The vault buys ${LAUNCH.brand.ticker} with the stock it holds and sends 100% to the dead address
+            Anyone can run the next burn. The vault buys ${LAUNCH.brand.ticker} with the {sym} it holds and sends 100% to the dead address
             {v && v.bountyBps > 0 ? `; you earn ${(v.bountyBps / 100).toFixed(2)}% of the batch (about ${amount(bounty, 0, 5)} ${sym}) for sending it.` : "."}
             {!IS_LIVE ? ` Burns start once $${LAUNCH.brand.ticker} launches.` : ""}
           </p>
@@ -116,7 +116,7 @@ export function BurnEngine() {
 
           <div className="mt-5 grid grid-cols-3 gap-2 text-center">
             {[
-              ["Stock spent", v ? `${amount(BigInt(v.totalQuoteSpent), qd)} ${sym}` : "—"],
+              [`${sym} spent`, v ? `${amount(BigInt(v.totalQuoteSpent), qd)} ${sym}` : "—"],
               ["Tokens burned", v ? amount(BigInt(v.totalTokensBurned), td) : "—"],
               ["Bounties paid", v ? `${amount(BigInt(v.totalBounties), qd)} ${sym}` : "—"],
             ].map(([k, val]) => (

@@ -13,9 +13,10 @@ export function Transparency() {
     { label: `${LAUNCH.brand.ticker} token`, address: a.token || undefined },
     { label: "Montra Uniswap v4 pool", address: a.poolManager, note: s?.vault.poolId ? `pool id ${s.vault.poolId.slice(0, 10)}…${s.vault.poolId.slice(-6)}` : "PoolManager · pool id after launch" },
     { label: "Dev wallet (claims fees, runs payouts)", address: LAUNCH.dividends.devWallet || undefined },
+    { label: `HYPE → ${LAUNCH.payout.symbol} swap (StockdripSwap)`, address: LAUNCH.dividends.swap || undefined },
     { label: "Dividend payouts (StockdripDisperse)", address: LAUNCH.dividends.disperse || undefined },
     { label: "Buyback & Burn Vault", address: a.buybackVault || undefined },
-    { label: `${LAUNCH.quote.symbol} (quote stock)`, address: s?.quote.address ?? (LAUNCH.quote.address || undefined) },
+    { label: `${LAUNCH.payout.symbol} (dividend stock)`, address: LAUNCH.payout.address },
     { label: "Burn address", address: DEAD },
     { label: "Titan Locker team lock", href: LAUNCH.links.titanLocker || undefined, address: a.teamLock || undefined },
   ];

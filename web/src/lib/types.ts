@@ -3,7 +3,10 @@ export type Stats = {
   live: boolean;
   updatedAt: number;
   chain: { ok: boolean; block: number | null };
+  /** The pool's quote asset (native HYPE): fees, the vault, burns and volume are in it. */
   quote: { symbol: string; address: string | null; decimals: number; usd: number | null; usdSource: "feed" | "reference" };
+  /** The stock holders are paid in. `perQuote` is how much of it one HYPE buys in the swap pool. */
+  payout: { symbol: string; address: string; decimals: number; perQuote: number | null; usd: number | null; usdSource: "feed" | "pool" | null };
   token: {
     address: string | null;
     symbol: string;
@@ -11,12 +14,13 @@ export type Stats = {
     totalSupply: string;
     deadBalance: string;
     poolBalance: string;
-    /** Price of one token in stock units, and in USD. */
+    /** Price of one token in HYPE, and in USD. */
     priceQuote: number | null;
     priceUsd: number | null;
   };
   burned: { tokens: string; pct: number; usd: number | null };
-  dividends: { totalQuote: string; usd: number | null; estimated: boolean };
+  /** Paid to holders so far, in payout-stock units (estimated from the vault before the first round). */
+  dividends: { total: string; usd: number | null; estimated: boolean };
   volume24h: { quote: string; usd: number | null; swaps: number } | null;
   vault: {
     address: string | null;

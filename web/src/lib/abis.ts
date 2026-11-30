@@ -42,3 +42,10 @@ export const erc20WriteAbi = parseAbi([
   "function allowance(address owner, address spender) view returns (uint256)",
   "function transfer(address to, uint256 amount) returns (bool)",
 ]);
+
+/** StockdripSwap: turns the holders' HYPE share into the payout stock. */
+export const swapAbi = parseAbi([
+  "function swap(uint256 minOut, address recipient, uint256 deadline) payable returns (uint256 out)",
+  "function stock() view returns (address)",
+  "event Swapped(address indexed sender, address indexed recipient, uint256 hypeIn, uint256 stockOut)",
+]);

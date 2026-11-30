@@ -1,14 +1,12 @@
 import "server-only";
-import { encodeAbiParameters, formatUnits, keccak256, type Address, type Hex } from "viem";
+import { formatUnits, parseUnits, type Address, type Hex } from "viem";
 import { DEAD, IS_LIVE, LAUNCH } from "@/config/launch";
 import { burnEvent, erc20Abi, feedAbi, poolManagerAbi, roundEvent, vaultAbi } from "./abis";
 import { publicClient } from "./chain";
 import { prelaunchStats } from "./prelaunch";
 import { logsInChunks } from "./logs";
+import { payoutPoolId, price1per0, slot0Slot } from "./pool";
 import type { Stats } from "./types";
-
-const POOLS_SLOT = 6n; // Uniswap v4 PoolManager: mapping(PoolId => Pool.State) _pools
-const Q96 = 2 ** 96;
 
 type Cache<T> = { at: number; value: T } | null;
 let core: Cache<Stats> = null;
@@ -66,37 +64,43 @@ async function readLive(): Promise<Stats> {
   const qd = nativeQuote ? 18 : Number(quoteDecimals);
   const td = Number(decimals);
 
-  // Pool price from slot0 (the low 160 bits of the pool's first storage slot).
-  const slot = keccak256(encodeAbiParameters([{ type: "bytes32" }, { type: "uint256" }], [poolId as Hex, POOLS_SLOT]));
-  const raw = await c.readContract({ address: pm, abi: poolManagerAbi, functionName: "extsload", args: [slot] }).catch(() => null);
+  // Token price in HYPE from the token pool's slot0, and the payout stock's price in HYPE from the swap pool's.
+  const pay = LAUNCH.payout;
+  const [raw, payRaw] = await Promise.all([
+    c.readContract({ address: pm, abi: poolManagerAbi, functionName: "extsload", args: [slot0Slot(poolId as Hex)] }).catch(() => null),
+    c.readContract({ address: pm, abi: poolManagerAbi, functionName: "extsload", args: [slot0Slot(payoutPoolId(pay.address, pay.pool))] }).catch(() => null),
+  ]);
   let priceQuote: number | null = null;
   if (raw) {
-    const sqrt = Number(BigInt(raw) & ((1n << 160n) - 1n)) / Q96;
-    const [d0, d1] = quoteIsCurrency0 ? [qd, td] : [td, qd];
-    const p1per0 = sqrt * sqrt * 10 ** (d0 - d1); // currency1 per currency0
-    priceQuote = quoteIsCurrency0 ? (p1per0 > 0 ? 1 / p1per0 : null) : p1per0;
+    const p1per0 = quoteIsCurrency0 ? price1per0(raw, qd, td) : price1per0(raw, td, qd);
+    priceQuote = p1per0 == null ? null : quoteIsCurrency0 ? 1 / p1per0 : p1per0;
   }
-  const stockUsd = await quoteUsd();
+  const perQuote = payRaw ? price1per0(payRaw, 18, pay.decimals) : null; // stock per HYPE
+  const hypeUsd = await quoteUsd();
+  const payUsd = await payoutUsd(perQuote, hypeUsd.usd);
 
   const [balance, threshold, readyAt, canBurn, batch, maxBounty] = status;
   const deadN = Number(formatUnits(dead, td));
   const supplyN = Number(formatUnits(supply, td));
-  const tokenUsd = priceQuote != null && stockUsd.usd != null ? priceQuote * stockUsd.usd : null;
+  const tokenUsd = priceQuote != null && hypeUsd.usd != null ? priceQuote * hypeUsd.usd : null;
 
-  // Dividends: the dev wallet's payout rounds in this stock; before the first round, estimated from the vault and the split.
-  let dividendsTotal = await paidRounds(nativeQuote ? "0x0000000000000000000000000000000000000000" : quoteAddr);
+  // Dividends: the dev wallet's payout rounds in the payout stock. Before the first round, estimated from what the
+  // vault received and the split, valued at the swap pool's price.
+  let dividendsTotal = await paidRounds(pay.address);
   const estimated = dividendsTotal == null;
   if (dividendsTotal == null) {
-    const received = spent + bounties + balance;
-    dividendsTotal = (received * BigInt(LAUNCH.fees.split.holders)) / BigInt(LAUNCH.fees.split.buyback);
+    const received = spent + bounties + balance; // HYPE
+    const holdersHype = (received * BigInt(LAUNCH.fees.split.holders)) / BigInt(LAUNCH.fees.split.buyback);
+    dividendsTotal = perQuote == null ? 0n : parseUnits((Number(formatUnits(holdersHype, qd)) * perQuote).toFixed(pay.decimals > 12 ? 12 : pay.decimals), pay.decimals);
   }
-  const divN = Number(formatUnits(dividendsTotal, qd));
+  const divN = Number(formatUnits(dividendsTotal, pay.decimals));
 
   return {
     live: true,
     updatedAt: Date.now(),
     chain: { ok: block != null, block: block == null ? null : Number(block) },
-    quote: { symbol: LAUNCH.quote.symbol, address: nativeQuote ? null : quoteAddr, decimals: qd, usd: stockUsd.usd, usdSource: stockUsd.source },
+    quote: { symbol: LAUNCH.quote.symbol, address: nativeQuote ? null : quoteAddr, decimals: qd, usd: hypeUsd.usd, usdSource: hypeUsd.source },
+    payout: { symbol: pay.symbol, address: pay.address, decimals: pay.decimals, perQuote, usd: payUsd.usd, usdSource: payUsd.source },
     token: {
       address: token,
       symbol,
@@ -108,8 +112,8 @@ async function readLive(): Promise<Stats> {
       priceUsd: tokenUsd,
     },
     burned: { tokens: dead.toString(), pct: supplyN > 0 ? (deadN / supplyN) * 100 : 0, usd: tokenUsd == null ? null : deadN * tokenUsd },
-    dividends: { totalQuote: dividendsTotal.toString(), usd: stockUsd.usd == null ? null : divN * stockUsd.usd, estimated },
-    volume24h: await volume24h(poolId as Hex, quoteIsCurrency0, qd, stockUsd.usd),
+    dividends: { total: dividendsTotal.toString(), usd: payUsd.usd == null ? null : divN * payUsd.usd, estimated },
+    volume24h: await volume24h(poolId as Hex, quoteIsCurrency0, qd, hypeUsd.usd),
     vault: {
       address: vault,
       balance: balance.toString(),
@@ -133,26 +137,38 @@ async function readLive(): Promise<Stats> {
   };
 }
 
-async function quoteUsd(): Promise<{ usd: number | null; source: "feed" | "reference" }> {
-  const feed = LAUNCH.quote.usdFeed;
-  if (feed) {
-    try {
-      const c = publicClient();
-      const [d, round] = await Promise.all([
-        c.readContract({ address: feed as Address, abi: feedAbi, functionName: "decimals" }),
-        c.readContract({ address: feed as Address, abi: feedAbi, functionName: "latestRoundData" }),
-      ]);
-      const answer = Number(round[1]) / 10 ** Number(d);
-      if (answer > 0) return { usd: answer, source: "feed" };
-    } catch {
-      // fall back to the reference price
-    }
+async function readFeed(feed: string): Promise<number | null> {
+  if (!feed) return null;
+  try {
+    const c = publicClient();
+    const [d, round] = await Promise.all([
+      c.readContract({ address: feed as Address, abi: feedAbi, functionName: "decimals" }),
+      c.readContract({ address: feed as Address, abi: feedAbi, functionName: "latestRoundData" }),
+    ]);
+    const answer = Number(round[1]) / 10 ** Number(d);
+    return answer > 0 ? answer : null;
+  } catch {
+    return null;
   }
+}
+
+/** HYPE in USD: the feed when set, else the reference price. */
+async function quoteUsd(): Promise<{ usd: number | null; source: "feed" | "reference" }> {
+  const fed = await readFeed(LAUNCH.quote.usdFeed);
+  if (fed != null) return { usd: fed, source: "feed" };
   return { usd: LAUNCH.quote.referenceUsd || null, source: "reference" };
 }
 
-/** Trading volume in the token's pool over the last 24h, in stock units, from the PoolManager's Swap events. */
-async function volume24h(poolId: Hex, quoteIsCurrency0: boolean, qd: number, stockUsd: number | null): Promise<Stats["volume24h"]> {
+/** The payout stock in USD: its own feed when set, else its HYPE price in the swap pool times HYPE in USD. */
+async function payoutUsd(perQuote: number | null, hypeUsd: number | null): Promise<{ usd: number | null; source: "feed" | "pool" | null }> {
+  const fed = await readFeed(LAUNCH.payout.usdFeed);
+  if (fed != null) return { usd: fed, source: "feed" };
+  if (perQuote && hypeUsd != null) return { usd: hypeUsd / perQuote, source: "pool" };
+  return { usd: null, source: null };
+}
+
+/** Trading volume in the token's pool over the last 24h, in HYPE, from the PoolManager's Swap events. */
+async function volume24h(poolId: Hex, quoteIsCurrency0: boolean, qd: number, hypeUsd: number | null): Promise<Stats["volume24h"]> {
   if (volume && Date.now() - volume.at < 300_000) return volume.value;
   try {
     const c = publicClient();
@@ -169,7 +185,7 @@ async function volume24h(poolId: Hex, quoteIsCurrency0: boolean, qd: number, sto
       total += q < 0n ? -q : q;
     }
     const n = Number(formatUnits(total, qd));
-    const value = { quote: total.toString(), usd: stockUsd == null ? null : n * stockUsd, swaps: logs.length };
+    const value = { quote: total.toString(), usd: hypeUsd == null ? null : n * hypeUsd, swaps: logs.length };
     volume = { at: Date.now(), value };
     return value;
   } catch {
@@ -177,7 +193,7 @@ async function volume24h(poolId: Hex, quoteIsCurrency0: boolean, qd: number, sto
   }
 }
 
-/** Total paid to holders by the dev wallet through DiviBurnDisperse, in `asset`. Null when not configured. */
+/** Total paid to holders by the dev wallet through StockdripDisperse, in `asset`. Null when not configured. */
 async function paidRounds(asset: Address): Promise<bigint | null> {
   const d = LAUNCH.dividends;
   if (!d.disperse || !d.devWallet) return null;

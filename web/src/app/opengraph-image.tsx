@@ -58,7 +58,7 @@ export default async function OpengraphImage() {
           <span>Hold the coin.</span>
           <div style={{ display: "flex" }}>
             <span>Earn&nbsp;</span>
-            <span style={{ color: "#34D399" }}>{LAUNCH.quote.symbol}</span>
+            <span style={{ color: "#34D399" }}>{LAUNCH.payout.symbol}</span>
             <span>&nbsp;+ auto&nbsp;</span>
             <span style={{ color: "#22D3EE" }}>buyback & burn</span>
             <span>.</span>

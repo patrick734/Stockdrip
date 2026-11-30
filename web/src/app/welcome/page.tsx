@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: `Welcome · ${LAUNCH.brand.name}` };
 export default function Welcome() {
   const f = feeBreakdown();
   const t = LAUNCH.brand.ticker;
-  const sym = LAUNCH.quote.symbol;
+  const sym = LAUNCH.payout.symbol;
   const faq = [
-    [`What do I get for holding $${t}?`, `A share of the trading fees, paid in ${sym} (a tokenized stock), in proportion to how much $${t} you hold. On top of that, part of every fee buys $${t} back and burns it, so the supply shrinks over time.`],
+    [`What do I get for holding $${t}?`, `A share of the trading fees, swapped into ${sym} (a tokenized stock) and paid in proportion to how much $${t} you hold. On top of that, part of every fee buys $${t} back and burns it, so the supply shrinks over time.`],
     ["Do I need to claim or stake?", "No. Payouts go straight to holders' wallets each payout round. Keep the tokens in your own wallet and you're included."],
     ["Who is included in a payout?", `Wallets holding at least ${LAUNCH.dividends.minHolderTokens.toLocaleString("en-US")} $${t} when the round's snapshot is taken. The pool, the burn address and the project's own wallets are left out.`],
     ["How often are payouts?", "Whenever enough fees have built up to make a round worthwhile. Every payout and every burn is recorded on-chain and shown on the dashboard."],
@@ -29,7 +29,7 @@ export default function Welcome() {
             Welcome to {LAUNCH.brand.name}. Hold <span className="text-emerald">${t}</span>, get paid in <span className="text-cyan">{sym}</span>.
           </h1>
           <p className="mt-4 max-w-[680px] text-[15.5px] leading-relaxed text-soft">
-            Every trade of ${t} on Montra pays a {f.tier}% fee in a tokenized stock. {f.holders.toFixed(2)}% of each trade goes to holders, and {f.buyback.toFixed(2)}% buys $
+            ${t} trades against HYPE on Montra, with a {f.tier}% fee on every trade. {f.holders.toFixed(2)}% of each trade goes to holders, and {f.buyback.toFixed(2)}% buys $
             {t} back and burns it. Here&apos;s how to get started.
           </p>
         </section>

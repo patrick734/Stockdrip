@@ -18,7 +18,8 @@ const A = ({ address, label }: { address?: string; label?: string }) =>
 
 export default function Docs() {
   const t = LAUNCH.brand.ticker;
-  const sym = LAUNCH.quote.symbol;
+  const sym = LAUNCH.payout.symbol;
+  const pair = LAUNCH.quote.symbol;
   const f = feeBreakdown();
   const d = LAUNCH.dividends;
   const sp = LAUNCH.fees.split;
@@ -30,11 +31,11 @@ export default function Docs() {
       body: (
         <>
           <p>
-            {LAUNCH.brand.name} (${t}) is a token on Montra Markets, on Elysium mainnet (Kinetiq&apos;s Hyperliquid L2, chain {ELYSIUM.id}). It&apos;s paired with {sym}, a tokenized stock,
+            {LAUNCH.brand.name} (${t}) is a token on Montra Markets, on Elysium mainnet (Kinetiq&apos;s Hyperliquid L2, chain {ELYSIUM.id}). It&apos;s paired with {pair}
             in a locked Uniswap v4 pool that holds the whole supply: no bonding curve, no presale, and the token can&apos;t be minted, paused or blacklisted.
           </p>
           <p>
-            Every trade pays a {f.tier}% fee in {sym}. Holders get a share of it in {sym}, and another share buys ${t} back and burns it. Hold the token and both work for you
+            Every trade pays a {f.tier}% fee in {pair}. Holders get a share of it, swapped into {sym} ({LAUNCH.payout.name}, a tokenized stock), and another share buys ${t} back and burns it. Hold the token and both work for you
             without any action on your part.
           </p>
         </>
@@ -85,7 +86,7 @@ export default function Docs() {
         <>
           <p>
             Dividends are paid in payout rounds. After claiming the creator fees from Montra, the dev wallet runs a round: it takes a snapshot of every ${t} holder, works out
-            each holder&apos;s share of the holders&apos; {sp.holders}%, and pays it in {sym} straight to their wallets. There&apos;s nothing to claim and nothing to stake.
+            each holder&apos;s share of the holders&apos; {sp.holders}%, swaps that {pair} into {sym} and pays it straight to their wallets. There&apos;s nothing to claim and nothing to stake.
           </p>
           <Bullets
             items={[
@@ -111,11 +112,11 @@ export default function Docs() {
         <>
           <p>
             The buyback share goes to the <b className="text-text">BuybackAndBurnVault</b>. When its balance reaches the threshold, a burn buys ${t} in the Montra pool with the
-            vault&apos;s {sym} and sends every token bought straight from the pool to the burn address ({DEAD.slice(0, 6)}…{DEAD.slice(-4)}). Those tokens can never move again.
+            vault&apos;s {pair} and sends every token bought straight from the pool to the burn address ({DEAD.slice(0, 6)}…{DEAD.slice(-4)}). Those tokens can never move again.
           </p>
           <Bullets
             items={[
-              <><b className="text-text">Threshold:</b> a burn needs at least this much {sym} in the vault.</>,
+              <><b className="text-text">Threshold:</b> a burn needs at least this much {pair} in the vault.</>,
               <><b className="text-text">Batch limit and cooldown:</b> cap how much one burn spends and how often burns run.</>,
               <><b className="text-text">Price-impact limit:</b> a burn stops if it would move the price further than the limit; whatever isn&apos;t spent stays for the next burn.</>,
               <><b className="text-text">Minimum out:</b> every burn is quoted right before it&apos;s sent and reverts if it would get fewer tokens than that quote allows.</>,
@@ -130,7 +131,7 @@ export default function Docs() {
       title: "Running a burn yourself",
       body: (
         <>
-          <p>Anyone can run the next burn once the vault is ready, and earn a small bounty in {sym} for it (if the bounty is switched on).</p>
+          <p>Anyone can run the next burn once the vault is ready, and earn a small bounty in {pair} for it (if the bounty is switched on).</p>
           <Bullets
             items={[
               <>Open the <Link href="/#burn" className="text-cyan hover:underline">Burn engine</Link>. The bar shows how close the vault is to its threshold.</>,
@@ -180,7 +181,9 @@ export default function Docs() {
           {[
             [`$${t} token`, LAUNCH.addresses.token],
             ["BuybackAndBurnVault", LAUNCH.addresses.buybackVault],
+            ["StockdripSwap", d.swap],
             ["StockdripDisperse", d.disperse],
+            [LAUNCH.payout.symbol, LAUNCH.payout.address],
             ["Dev wallet", d.devWallet],
             ["Uniswap v4 PoolManager", LAUNCH.addresses.poolManager],
             ["Burn address", DEAD],
@@ -203,7 +206,7 @@ export default function Docs() {
         <Bullets
           items={[
             <>The token has no mint, pause or blacklist, and its pool is locked by Montra.</>,
-            <>The vault can only buy ${t} and send it to the burn address. Its owner can tune the threshold, batch, cooldown, bounty and impact limit within hard caps, but can never withdraw the {sym} or the ${t} it holds.</>,
+            <>The vault can only buy ${t} and send it to the burn address. Its owner can tune the threshold, batch, cooldown, bounty and impact limit within hard caps, but can never withdraw the {pair} or the ${t} it holds.</>,
             <>The disperse contract holds nothing and has no owner; it only moves the payer&apos;s own funds.</>,
             <>Payout rounds are run by the dev wallet. Each one is public: you can check every payment and every burn on the explorer.</>,
           ]}
@@ -218,7 +221,7 @@ export default function Docs() {
           <p>After claiming the creator fees on Montra into the dev wallet, from the project&apos;s <span className="num">web</span> folder:</p>
           <Code>{`npm run distribute -- --dry-run     # the plan only: amounts, holders, batches\nnpm run distribute                  # asks for the dev wallet key (hidden), then YES\nnpm run distribute -- --amount 2.5  # pay out a set amount instead of the whole balance\nnpm run distribute -- --resume <round>  # finish a round that stopped part-way`}</Code>
           <p>
-            The script splits the amount {sp.holders}/{sp.buyback}/{sp.creator}, pays holders in batches of {d.batchSize}, sends the buyback share to the vault and burns it with a
+            The script splits the HYPE {sp.holders}/{sp.buyback}/{sp.creator}, swaps the holders&apos; share into {sym} through StockdripSwap (1% slippage limit), pays holders in batches of {d.batchSize}, sends the buyback share to the vault and burns it with a
             fresh quote, and keeps (or forwards) the creator share. Progress is saved after every step, so a round is never paid twice.
           </p>
         </>
@@ -233,7 +236,7 @@ export default function Docs() {
             ["I hold the token but got nothing.", `Check you held at least ${d.minHolderTokens.toLocaleString("en-US")} $${t} at the last round's snapshot, in a regular wallet (not an exchange). Your payouts are listed on the dashboard under My dividends.`],
             ["Can I see every payout?", "Yes. Every payment is an on-chain event from the StockdripDisperse contract, and every burn is in the vault's ledger."],
             ["Why is the burn button greyed out?", "The vault is either below its threshold or in its cooldown. The bar shows which, and when it's ready."],
-            [`What is ${sym}?`, `A tokenized stock on Elysium, used as the pool's quote asset on Montra. Dividends are paid in it.`],
+            [`What is ${sym}?`, `${LAUNCH.payout.name}, a tokenized stock on Elysium. The holders' share of the fees is swapped into it through the HYPE / ${sym} Uniswap v4 pool, then paid out.`],
           ].map(([q, a]) => (
             <div key={q}>
               <b className="text-text">{q}</b>

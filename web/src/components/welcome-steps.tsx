@@ -13,7 +13,8 @@ export function WelcomeSteps() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const ready = isConnected && chainId === ELYSIUM.id;
-  const sym = LAUNCH.quote.symbol;
+  const sym = LAUNCH.payout.symbol;
+  const pair = LAUNCH.quote.symbol;
   const t = LAUNCH.brand.ticker;
 
   const connect = async () => {
@@ -39,12 +40,12 @@ export function WelcomeSteps() {
       ),
     },
     {
-      title: "Have a little HYPE for gas",
-      body: "Every transaction on Elysium pays a small fee in HYPE. Bridge some HYPE to Elysium from HyperEVM, or have someone send you a little on Elysium.",
+      title: "Get HYPE on Elysium",
+      body: `$${t} is bought with HYPE, and every transaction on Elysium pays a small fee in HYPE. Bridge HYPE to Elysium from HyperEVM, or have someone send you some on Elysium.`,
     },
     {
       title: `Buy $${t} on Montra`,
-      body: `$${t} trades on Montra Markets, paired with ${sym}. The pool is locked and holds the whole supply: there's no presale and no team mint.`,
+      body: `$${t} trades on Montra Markets, paired with ${pair}. The pool is locked and holds the whole supply: there's no presale and no team mint.`,
       action: (
         <a href={LAUNCH.links.montraTrade} target="_blank" rel="noreferrer" className="btn btn-cyan">
           Trade on Montra ↗

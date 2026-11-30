@@ -10,7 +10,7 @@ const UPDATED = "27 November 2026";
 export default function Terms() {
   const n = LAUNCH.brand.name;
   const t = LAUNCH.brand.ticker;
-  const sym = LAUNCH.quote.symbol;
+  const sym = LAUNCH.payout.symbol;
   const who = `the team behind ${n} (“${n}”, “we”, “us”)`;
   const contact = LAUNCH.links.x ? (
     <a href={LAUNCH.links.x} target="_blank" rel="noreferrer" className="text-cyan hover:underline">our X account</a>

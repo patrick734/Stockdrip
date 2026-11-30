@@ -4,7 +4,7 @@
  * and writes on Elysium mainnet. Nothing else in the code needs to change.
  */
 
-export type StockSymbol = "NVDA" | "NVDA3L" | "TSLA" | "SPX" | "NDX" | "SPACEX" | "ANT3L";
+export type StockSymbol = "wNVDAx" | "wSPYx" | "wQQQx" | "EQTSLA" | "EQAAPL" | "EQSPCX" | "EQANT";
 
 export const LAUNCH = {
   brand: {
@@ -27,15 +27,13 @@ export const LAUNCH = {
     teamLock: "" as `0x${string}` | "",
   },
 
-  /** The tokenized stock the token is paired with on Montra (fees and dividends are paid in it). */
+  /** What the token is paired with on Montra: native HYPE. Trading fees, the buyback vault and the burns are in it. */
   quote: {
-    symbol: "NVDA" as StockSymbol,
-    name: "Tokenized NVIDIA",
-    /** The stock token's address on Elysium (read from the vault once it's set). */
-    address: "" as `0x${string}` | "",
+    symbol: "HYPE",
+    name: "HYPE",
     decimals: 18,
     /**
-     * USD price of one stock token. A Chainlink-style feed (latestRoundData + decimals) is used when set; otherwise
+     * USD price of HYPE. A Chainlink-style feed (latestRoundData + decimals) is used when set; otherwise
      * `referenceUsd` is shown and labelled as a reference price. With neither, USD values show as "—".
      */
     usdFeed: "" as `0x${string}` | "",
@@ -43,13 +41,30 @@ export const LAUNCH = {
   },
 
   /**
+   * The tokenized stock holders are paid in. Each payout round swaps the holders' HYPE share into it through
+   * StockdripSwap (one fixed native HYPE / stock Uniswap v4 pool), then airdrops it.
+   */
+  payout: {
+    symbol: "wNVDAx",
+    name: "Wrapped NVIDIA xStock",
+    address: "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44" as `0x${string}`,
+    decimals: 18,
+    /** The HYPE / stock pool the swap uses (fee in hundredths of a bip). Its price also values the stock in HYPE. */
+    pool: { fee: 3000, tickSpacing: 60, hooks: "0x0000000000000000000000000000000000000000" as `0x${string}` },
+    /** Optional USD feed for the stock. Without one, its USD price is the pool price times the HYPE price. */
+    usdFeed: "" as `0x${string}` | "",
+  },
+
+  /**
    * Dividends are airdropped by the dev wallet: after claiming the creator fees on Montra, run `npm run distribute`
-   * (see web/scripts/distribute.ts). It pays the holders' share pro rata through the StockdripDisperse contract, sends
-   * the buyback share to the vault and burns it, and keeps (or forwards) the creator share.
+   * (see web/scripts/distribute.ts). It swaps the holders' HYPE share into the payout stock and pays it pro rata through
+   * StockdripDisperse, sends the buyback share to the vault and burns it, and keeps (or forwards) the creator share.
    */
   dividends: {
     /** StockdripDisperse contract (contracts/script/DeployDisperse.s.sol). */
     disperse: "" as `0x${string}` | "",
+    /** StockdripSwap contract (deployed by the same script): HYPE in, payout stock out. */
+    swap: "" as `0x${string}` | "",
     disperseDeployBlock: 0,
     /** The wallet that claims Montra fees and runs the script. Only its payouts count on the site. */
     devWallet: "" as `0x${string}` | "",
@@ -61,7 +76,7 @@ export const LAUNCH = {
     exclude: [] as `0x${string}`[],
     /** Holders with fewer tokens than this are skipped (saves gas on dust wallets). */
     minHolderTokens: 1_000,
-    /** Payouts smaller than this many stock units are skipped (they stay in the dev wallet for next time). */
+    /** Payouts smaller than this many payout-stock units are skipped (they stay in the dev wallet for next time). */
     minPayout: 0.000001,
     /** Holders paid per transaction. */
     batchSize: 150,
@@ -74,21 +89,21 @@ export const LAUNCH = {
     split: { holders: 50, buyback: 30, creator: 20 },
   },
 
-  /** Supported Montra quote stocks (for the vote and the calculator). */
+  /** Tokenized stocks on Elysium holders can vote for (the next payout stock or bonus drop). */
   stocks: [
-    { symbol: "NVDA", name: "NVIDIA" },
-    { symbol: "NVDA3L", name: "NVIDIA 3x Long" },
-    { symbol: "TSLA", name: "Tesla" },
-    { symbol: "SPX", name: "S&P 500" },
-    { symbol: "NDX", name: "Nasdaq-100" },
-    { symbol: "SPACEX", name: "SpaceX" },
-    { symbol: "ANT3L", name: "ANT 3x Long" },
+    { symbol: "wNVDAx", name: "Wrapped NVIDIA xStock" },
+    { symbol: "wSPYx", name: "Wrapped SP500 xStock" },
+    { symbol: "wQQQx", name: "Wrapped Nasdaq xStock" },
+    { symbol: "EQTSLA", name: "EQX Tokenized TSLA" },
+    { symbol: "EQAAPL", name: "EQX Tokenized AAPL" },
+    { symbol: "EQSPCX", name: "EQX Tokenized SPCX" },
+    { symbol: "EQANT", name: "EQX Tokenized ANT" },
   ] as { symbol: StockSymbol; name: string }[],
 
   /** The holder vote: which stock gets the next Stockdrip pool or bonus treasury drop. */
   vote: {
     round: "round-1",
-    question: "Which Montra stock gets the next Stockdrip pool or bonus treasury drop?",
+    question: "Which stock should Stockdrip pay out next, or use for a bonus drop?",
     /** Holders need at least this many tokens to vote (live mode). Votes are weighted by balance. */
     minTokens: 1,
   },

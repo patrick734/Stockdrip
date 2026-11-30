@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAddress, isAddress, type Address } from "viem";
 import { IS_LIVE, LAUNCH } from "@/config/launch";
-import { paidEvent, vaultAbi } from "@/lib/abis";
+import { paidEvent } from "@/lib/abis";
 import { publicClient } from "@/lib/chain";
 import { logsInChunks } from "@/lib/logs";
 import type { HolderDividends } from "@/lib/types";
@@ -15,14 +15,14 @@ export async function GET(req: Request) {
   const who = new URL(req.url).searchParams.get("address");
   if (!who || !isAddress(who)) return NextResponse.json({ error: "Bad address." }, { status: 400 });
   const d = LAUNCH.dividends;
-  if (!IS_LIVE || !d.disperse || !d.devWallet) return NextResponse.json({ asset: "", lifetime: "0", payouts: [] } satisfies HolderDividends);
+  if (!IS_LIVE || !d.disperse || !d.devWallet) return NextResponse.json({ asset: LAUNCH.payout.address, lifetime: "0", payouts: [] } satisfies HolderDividends);
 
   const address = getAddress(who);
   const hit = cache.get(address);
   if (hit && Date.now() - hit.at < 30_000) return NextResponse.json(hit.value);
   try {
     const c = publicClient();
-    const asset = (await c.readContract({ address: LAUNCH.addresses.buybackVault as Address, abi: vaultAbi, functionName: "quote" })) as Address;
+    const asset = LAUNCH.payout.address as Address;
     const latest = await c.getBlockNumber();
     const logs = await logsInChunks(BigInt(d.disperseDeployBlock || 0), latest, (a, b) =>
       c.getLogs({ address: d.disperse as Address, event: paidEvent, args: { operator: d.devWallet as Address, to: address }, fromBlock: a, toBlock: b }),

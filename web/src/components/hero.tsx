@@ -12,7 +12,7 @@ export function Hero() {
   const live = s?.live ? s : null;
   const f = feeBreakdown();
   const q = LAUNCH.quote;
-  const stockName = LAUNCH.stocks.find((x) => x.symbol === q.symbol)?.name ?? q.name;
+  const pay = LAUNCH.payout;
   const bars = [
     { label: "Holders", value: f.holders, color: "bg-emerald", text: "text-emerald" },
     { label: "Buyback & burn", value: f.buyback, color: "bg-cyan", text: "text-cyan" },
@@ -28,17 +28,17 @@ export function Hero() {
           Hold the coin. Earn <span className="text-emerald">tokenized stocks</span> + auto <span className="text-cyan">buyback & burn</span> on every Montra trade.
         </h1>
         <p className="mt-4 max-w-[680px] text-[15px] leading-relaxed text-soft">
-          Every trade of ${LAUNCH.brand.ticker} pays a {f.tier}% fee in {stockName}. Each payout round sends half of the creator side to holders as {q.symbol}, pro rata, and
-          uses 30% to buy ${LAUNCH.brand.ticker} back and burn it. All on-chain, all visible below.
+          ${LAUNCH.brand.ticker} trades against {q.symbol} on Montra, with a {f.tier}% fee on every trade. Each payout round turns half of the creator side into {pay.symbol} ({pay.name})
+          and sends it to holders pro rata, and uses 30% to buy ${LAUNCH.brand.ticker} back and burn it. All on-chain, all visible below.
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        <Stat label="Quote stock asset" value={q.symbol} sub={`${stockName}${s?.quote.usd ? ` · ${usd(s.quote.usd, false)}${s.quote.usdSource === "reference" ? " ref." : ""}` : ""}`} />
+        <Stat label="Dividends paid in" value={pay.symbol} sub={`${pay.name}${s?.payout.usd ? ` · ${usd(s.payout.usd, false)}` : ""}`} />
         <Stat
           label="Stock dividends paid"
           accent="emerald"
-          value={live ? `${amount(BigInt(live.dividends.totalQuote), live.quote.decimals)} ${q.symbol}` : "—"}
+          value={live ? `${amount(BigInt(live.dividends.total), live.payout.decimals)} ${pay.symbol}` : "—"}
           sub={live ? `${usd(live.dividends.usd)}${live.dividends.estimated ? " · est. from split" : ""}` : "from launch"}
         />
         <Stat

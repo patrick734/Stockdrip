@@ -41,17 +41,19 @@ export function Dividends() {
 
   const td = s?.token.decimals ?? 18;
   const qd = s?.quote.decimals ?? 18;
-  const sym = LAUNCH.quote.symbol;
+  const pd = s?.payout.decimals ?? LAUNCH.payout.decimals;
+  const sym = LAUNCH.payout.symbol;
   const balance = bal.data ?? null;
   const lifetime = paid.data ? BigInt(paid.data.lifetime) : null;
   const last = paid.data?.payouts[0] ?? null;
 
   const circulating = s ? BigInt(s.token.totalSupply) - BigInt(s.token.deadBalance) - BigInt(s.token.poolBalance) : 0n;
   const share = balance != null && circulating > 0n ? toNum(balance, td) / toNum(circulating, td) : null;
-  const stockUsd = s?.quote.usd ?? null;
-  const usdOf = (v: bigint | null) => (v == null || stockUsd == null ? null : toNum(v, qd) * stockUsd);
-  // At today's volume: 24h volume × the holders' cut × your share of what's eligible.
-  const perDay = s?.volume24h && share != null ? (toNum(s.volume24h.quote, qd) * feeBreakdown().holders * share) / 100 : null;
+  const stockUsd = s?.payout.usd ?? null;
+  const usdOf = (v: bigint | null) => (v == null || stockUsd == null ? null : toNum(v, pd) * stockUsd);
+  // At today's volume: 24h HYPE volume × the holders' cut × your share, valued in the payout stock at the swap pool price.
+  const perQuote = s?.payout.perQuote ?? null;
+  const perDay = s?.volume24h && share != null && perQuote ? ((toNum(s.volume24h.quote, qd) * feeBreakdown().holders * share) / 100) * perQuote : null;
 
   return (
     <Section id="dividends" index="03" title="My dividends">
@@ -76,7 +78,7 @@ export function Dividends() {
             <Stat
               label="Dividends received"
               accent="emerald"
-              value={lifetime == null ? "—" : `${amount(lifetime, qd)} ${sym}`}
+              value={lifetime == null ? "—" : `${amount(lifetime, pd)} ${sym}`}
               sub={lifetime == null ? " " : `${usd(usdOf(lifetime))} lifetime`}
             />
             <Stat
@@ -92,7 +94,7 @@ export function Dividends() {
             </span>
             {last && (
               <span className="num ml-auto text-[12px] text-muted">
-                Last payout {amount(BigInt(last.amount), qd)} {sym} · {last.timestamp ? ago(last.timestamp) : ""}
+                Last payout {amount(BigInt(last.amount), pd)} {sym} · {last.timestamp ? ago(last.timestamp) : ""}
                 {last.txHash && (
                   <>
                     {" "}
