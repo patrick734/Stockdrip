@@ -7,6 +7,7 @@
 | `x-profile.png` | X profile picture, 800×800 (X shows it as a circle). |
 | `x-banner.png` | X header, 3000×1000: HYPE pair, paid in wNVDAx. Text sits clear of the profile picture's corner. |
 | `token-1000.png`, `token-512.png` | Token image for the Montra launch and explorers. |
+| `stockdrip-how-to.mp4` | 45-second walkthrough of the site (1920×1080), recorded on a local test copy of the contracts with `howto.js`. |
 | `share-card.png` | The preview card shown when the site's link is shared (1200×630). The site generates it live. |
 
 Colours: background #050607, panel #0A0D10, emerald #34D399, cyan #22D3EE, text #E6EDF3.
