@@ -62,12 +62,12 @@ export const LAUNCH = {
    */
   dividends: {
     /** StockdripDisperse contract (contracts/script/DeployDisperse.s.sol). */
-    disperse: "" as `0x${string}` | "",
+    disperse: "0x8261c03c91091aD82d6e765133DD59E7b3371Cd2" as `0x${string}` | "",
     /** StockdripSwap contract (deployed by the same script): HYPE in, payout stock out. */
-    swap: "" as `0x${string}` | "",
-    disperseDeployBlock: 0,
+    swap: "0x4c168664011F53A251034DD9CC233944E450188b" as `0x${string}` | "",
+    disperseDeployBlock: 13913999,
     /** The wallet that claims Montra fees and runs the script. Only its payouts count on the site. */
-    devWallet: "" as `0x${string}` | "",
+    devWallet: "0xDe9d09B07410f94984c5c16EA1D6A4DA10437505" as `0x${string}` | "",
     /** Where the creator share goes. Empty = it stays in the dev wallet. */
     creatorWallet: "" as `0x${string}` | "",
     /** The token's launch block: the holder snapshot reads transfers from here. */
