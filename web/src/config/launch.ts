@@ -16,7 +16,7 @@ export const LAUNCH = {
   /** On-chain addresses on Elysium mainnet (chain 99901). Empty = not launched yet. */
   addresses: {
     /** The project's Montra token. */
-    token: "" as `0x${string}` | "",
+    token: "0xe56A6D5cB3991976DDCc6E0c9EF6FCb3f92522DC" as `0x${string}` | "",
     /** The deployed BuybackAndBurnVault (contracts/script/Deploy.s.sol prints it). */
     buybackVault: "" as `0x${string}` | "",
     /** Block the vault was deployed at, so the burn ledger doesn't scan the whole chain. */
@@ -71,7 +71,7 @@ export const LAUNCH = {
     /** Where the creator share goes. Empty = it stays in the dev wallet. */
     creatorWallet: "" as `0x${string}` | "",
     /** The token's launch block: the holder snapshot reads transfers from here. */
-    tokenDeployBlock: 0,
+    tokenDeployBlock: 14569339,
     /** Never paid dividends (the burn address, the pool, the vault and the dev wallet are always left out). */
     exclude: [] as `0x${string}`[],
     /** Holders with fewer tokens than this are skipped (saves gas on dust wallets). */
