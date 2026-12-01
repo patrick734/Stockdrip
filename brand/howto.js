@@ -167,7 +167,8 @@ const wallet = ({ account, rpc }) => {
   await page.locator("text=Stock dividends paid").first().waitFor();
   await wait(1500);
   await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, everyNthFrame: 1 });
-  const tick = setInterval(() => page.evaluate(() => (document.body.dataset.k = String(Date.now()))).catch(() => {}), 100);
+  // Keeps frames coming while nothing moves (a 0.1% cursor opacity flicker forces a repaint), so pauses last as long as they should.
+  const tick = setInterval(() => page.evaluate(() => { const c = document.getElementById("hc"); if (c) c.style.opacity = c.style.opacity === "0.999" ? "1" : "0.999"; }).catch(() => {}), 100);
 
   // Intro.
   await h("title", "intro");

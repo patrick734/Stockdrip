@@ -87,13 +87,15 @@ cast wallet import deployer --interactive
    - `quote`: a HYPE price source (`usdFeed`, or a `referenceUsd` that the site labels as a reference price);
    - `payout`: already wNVDAx and its pool; change it only to pay in another stock (then redeploy the swap with
      `PAYOUT_STOCK`, `PAYOUT_POOL_FEE`, `PAYOUT_POOL_SPACING` and `PAYOUT_POOL_HOOKS`);
-   - `links`: Titan Locker, X and Telegram (the Terms and Privacy pages point people to your X account).
+   - `links`: the site (`https://stocksdrip.fun`, used for share cards on X), Titan Locker, X and Telegram (the Terms
+     and Privacy pages point people to your X account).
 
    The site goes live (on-chain numbers, burns, payouts) as soon as the token and vault addresses are set.
 6. **Put the site online.**
    - **On a VPS:** `cd web && npm ci && npm run build && npm start`.
    - **On Vercel:** set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` so votes persist; without them, votes
      go to `web/.data/votes.json`.
+   - **Domain:** add `stocksdrip.fun` (and `www`) to the Vercel project and point the DNS at Vercel.
    - **RPC:** optionally set `ELYSIUM_RPC_URL` to a private RPC.
 7. **Run a payout round** whenever fees have built up. Claim the creator fees on Montra into the dev wallet first, then
    run:

@@ -8,8 +8,11 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(LAUNCH.links.site),
   title: `${LAUNCH.brand.name} ($${LAUNCH.brand.ticker})`,
   description: LAUNCH.brand.tagline,
+  openGraph: { type: "website", url: "/", siteName: LAUNCH.brand.name },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#050607", width: "device-width", initialScale: 1 };

@@ -109,6 +109,8 @@ export const LAUNCH = {
   },
 
   links: {
+    /** The site's own address: share cards and links on X point here. NEXT_PUBLIC_SITE_URL overrides it. */
+    site: process.env.NEXT_PUBLIC_SITE_URL || "https://stocksdrip.fun",
     montraTrade: "https://montramarkets.xyz",
     titanLocker: "",
     x: "",
